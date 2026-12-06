@@ -2,7 +2,7 @@
   description = "Cloudflare-native devspace";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     flake-utils.url = "github:numtide/flake-utils";
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -15,6 +15,9 @@
       let
         overlays = [ (import rust-overlay) ];
         pkgs = import nixpkgs { inherit system overlays; };
+        pnpm = pkgs.callPackage ./nix/pnpm.nix {
+          version = pkgs.lib.removePrefix "pnpm@" (builtins.fromJSON (builtins.readFile ./package.json)).packageManager;
+        };
         rust = pkgs.rust-bin.stable.latest.default.override {
           extensions = [ "clippy" "rust-analyzer" "rust-src" "rustfmt" ];
           targets = [ "wasm32-unknown-unknown" ];
